@@ -20,6 +20,7 @@ import { SectionHeading } from "@/components/SectionHeading";
 
 interface SubmissionResult {
   status: string;
+  persistedToDatabase: boolean;
   referenceCode: string;
   recordStatus: string;
   whatsappConfigured: boolean;
@@ -112,6 +113,7 @@ export function BookPageClient() {
 
       setResult({
         status: data.status,
+        persistedToDatabase: Boolean(data.persistedToDatabase),
         referenceCode: data.referenceCode,
         recordStatus: data.recordStatus || "PENDING",
         whatsappConfigured: Boolean(data.whatsappConfigured),
@@ -177,7 +179,13 @@ export function BookPageClient() {
                 </h2>
                 <p className="mt-2 text-sm leading-relaxed text-[#D4CBB8]">
                   {result.whatsappConfigured
-                    ? t(UI_COPY.booking.configuredBannerDesc)
+                    ? result.persistedToDatabase
+                      ? t(UI_COPY.booking.configuredBannerDesc)
+                      : locale === "gu"
+                      ? "તમારી વિગતો માન્ય થઈ ગઈ છે. વોટ્સએપ પર તમારી વિનંતી સીધી રમેશભાઈ શાસ્ત્રીને મોકલવા નીચે ક્લિક કરો."
+                      : locale === "hi"
+                      ? "आपका विवरण सत्यापित हो गया है। अपना अनुरोध सीधे रमेशभाई शास्त्री को व्हाट्सऐप पर भेजने के लिए नीचे क्लिक करें।"
+                      : "Your enquiry is validated and ready. Click below to send your consultation details directly to Rameshbhai Shastri on WhatsApp."
                     : t(UI_COPY.booking.previewBannerHonest)}
                 </p>
               </div>

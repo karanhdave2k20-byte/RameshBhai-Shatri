@@ -37,22 +37,36 @@ export async function POST(request: Request) {
 
     const referenceCode = createReferenceCode("CNT");
 
-    const record = await prisma.contactEnquiry.create({
-      data: {
-        referenceCode,
-        fullName: cleanPayload.fullName,
-        mobileNumber: cleanPayload.mobileNumber,
-        email: cleanPayload.email || null,
-        subject: cleanPayload.subject,
-        message: cleanPayload.message,
-        locale: cleanPayload.locale,
-        status: "NEW",
-      },
-    });
+    let persistedToDatabase = false;
+    let recordStatus = "WHATSAPP_READY";
+    let submittedAtIso = new Date().toISOString();
+
+    try {
+      const record = await prisma.contactEnquiry.create({
+        data: {
+          referenceCode,
+          fullName: cleanPayload.fullName,
+          mobileNumber: cleanPayload.mobileNumber,
+          email: cleanPayload.email || null,
+          subject: cleanPayload.subject,
+          message: cleanPayload.message,
+          locale: cleanPayload.locale,
+          status: "NEW",
+        },
+      });
+      persistedToDatabase = true;
+      recordStatus = record.status;
+      submittedAtIso = record.createdAt.toISOString();
+    } catch (dbErr) {
+      console.warn(
+        "Database write skipped/unavailable (e.g., serverless SQLite without Postgres); falling back to WhatsApp handoff:",
+        dbErr
+      );
+    }
 
     const summary = [
       "Namaste Rameshbhai Shastri ji, Contact Enquiry:",
-      `• Reference ID: ${record.referenceCode}`,
+      `• Reference ID: ${referenceCode}`,
       `• Name: ${cleanPayload.fullName}`,
       `• Mobile: ${cleanPayload.mobileNumber}`,
       cleanPayload.email ? `• Email: ${cleanPayload.email}` : null,
@@ -72,8 +86,8 @@ export async function POST(request: Request) {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             type: "contact",
-            referenceCode: record.referenceCode,
-            submittedAt: record.createdAt.toISOString(),
+            referenceCode,
+            submittedAt: submittedAtIso,
             ...cleanPayload,
           }),
         });
@@ -84,9 +98,10 @@ export async function POST(request: Request) {
 
     return NextResponse.json({
       ok: true,
-      status: "saved_to_database",
-      referenceCode: record.referenceCode,
-      recordStatus: record.status,
+      status: persistedToDatabase ? "saved_to_database" : "whatsapp_ready",
+      persistedToDatabase,
+      referenceCode,
+      recordStatus,
       whatsappConfigured: SITE_CONFIG.hasWhatsAppConfigured(),
       whatsappUrl,
       summary,

@@ -43,26 +43,40 @@ export async function POST(request: Request) {
 
     const referenceCode = createReferenceCode("APT");
 
-    const record = await prisma.appointment.create({
-      data: {
-        referenceCode,
-        fullName: cleanPayload.fullName,
-        mobileNumber: cleanPayload.mobileNumber,
-        email: cleanPayload.email || null,
-        dateOfBirth: cleanPayload.dateOfBirth,
-        birthTime: cleanPayload.birthTime,
-        birthPlace: cleanPayload.birthPlace,
-        consultationService: cleanPayload.consultationService,
-        preferredDate: cleanPayload.preferredDate,
-        preferredTime: cleanPayload.preferredTime,
-        message: cleanPayload.message,
-        locale: cleanPayload.locale,
-        status: "PENDING",
-      },
-    });
+    let persistedToDatabase = false;
+    let recordStatus = "WHATSAPP_READY";
+    let submittedAtIso = new Date().toISOString();
+
+    try {
+      const record = await prisma.appointment.create({
+        data: {
+          referenceCode,
+          fullName: cleanPayload.fullName,
+          mobileNumber: cleanPayload.mobileNumber,
+          email: cleanPayload.email || null,
+          dateOfBirth: cleanPayload.dateOfBirth,
+          birthTime: cleanPayload.birthTime,
+          birthPlace: cleanPayload.birthPlace,
+          consultationService: cleanPayload.consultationService,
+          preferredDate: cleanPayload.preferredDate,
+          preferredTime: cleanPayload.preferredTime,
+          message: cleanPayload.message,
+          locale: cleanPayload.locale,
+          status: "PENDING",
+        },
+      });
+      persistedToDatabase = true;
+      recordStatus = record.status;
+      submittedAtIso = record.createdAt.toISOString();
+    } catch (dbErr) {
+      console.warn(
+        "Database write skipped/unavailable (e.g., serverless SQLite without Postgres); falling back to WhatsApp handoff:",
+        dbErr
+      );
+    }
 
     const formattedSummary = formatAppointmentSummary(cleanPayload);
-    const summaryWithRef = `${formattedSummary}\n• Reference ID: ${record.referenceCode}`;
+    const summaryWithRef = `${formattedSummary}\n• Reference ID: ${referenceCode}`;
     const whatsappUrl = SITE_CONFIG.buildWhatsAppUrl(summaryWithRef);
 
     // Optional external webhook forwarding (CRM / notifications)
@@ -74,8 +88,8 @@ export async function POST(request: Request) {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             source: "rameshbhaishastri-website",
-            referenceCode: record.referenceCode,
-            submittedAt: record.createdAt.toISOString(),
+            referenceCode,
+            submittedAt: submittedAtIso,
             ...cleanPayload,
           }),
         });
@@ -86,9 +100,10 @@ export async function POST(request: Request) {
 
     return NextResponse.json({
       ok: true,
-      status: "saved_to_database",
-      referenceCode: record.referenceCode,
-      recordStatus: record.status,
+      status: persistedToDatabase ? "saved_to_database" : "whatsapp_ready",
+      persistedToDatabase,
+      referenceCode,
+      recordStatus,
       whatsappConfigured: SITE_CONFIG.hasWhatsAppConfigured(),
       whatsappUrl,
       summary: summaryWithRef,
