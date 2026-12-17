@@ -1,0 +1,166 @@
+@import "tailwindcss";
+
+:root {
+  --bg-midnight: #06070b;
+  --bg-navy: #0b1222;
+  --bg-charcoal: #11131c;
+  --bg-elevated: #161925;
+  --gold-primary: #d4af37;
+  --gold-light: #f2d57e;
+  --gold-deep: #9c7921;
+  --text-cream: #f5efe2;
+  --text-secondary: #cfc5b1;
+  --text-muted: #a69c88;
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: var(--bg-midnight);
+  color: var(--text-cream);
+}
+
+body {
+  background-color: var(--bg-midnight);
+  color: var(--text-cream);
+  font-family: "Plus Jakarta Sans", "Noto Sans Gujarati", "Noto Sans Devanagari", system-ui, -apple-system, sans-serif;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+.font-display {
+  font-family: "Cormorant Garamond", "Noto Sans Gujarati", "Noto Sans Devanagari", Georgia, serif;
+}
+
+/* Rich Metallic Gold Text */
+.text-gold-gradient {
+  background: linear-gradient(135deg, #f7e3a1 0%, #d4af37 48%, #b38922 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Subtle celestial grid/starlight texture */
+.celestial-backdrop {
+  background-image:
+    radial-gradient(circle at 20% 15%, rgba(212, 175, 55, 0.08) 0%, transparent 45%),
+    radial-gradient(circle at 80% 25%, rgba(26, 42, 82, 0.35) 0%, transparent 50%),
+    radial-gradient(circle at 50% 85%, rgba(212, 175, 55, 0.05) 0%, transparent 50%);
+}
+
+.gold-card {
+  background: linear-gradient(180deg, rgba(19, 22, 34, 0.92) 0%, rgba(11, 13, 21, 0.96) 100%);
+  border: 1px solid rgba(212, 175, 55, 0.22);
+  transition: border-color 260ms ease, box-shadow 260ms ease, transform 260ms ease;
+}
+
+.gold-card:hover {
+  border-color: rgba(212, 175, 55, 0.55);
+  box-shadow: 0 12px 36px -12px rgba(212, 175, 55, 0.16);
+}
+
+.gold-divider {
+  height: 1px;
+  background: linear-gradient(90deg, transparent 0%, rgba(212, 175, 55, 0.45) 50%, transparent 100%);
+}
+
+@keyframes slow-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes slow-spin-reverse {
+  from {
+    transform: rotate(360deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes pulse-soft {
+  0%, 100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 0.92;
+  }
+}
+
+@keyframes float-gentle {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes twinkle {
+  0%, 100% {
+    opacity: 0.35;
+    transform: scale(0.92);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+}
+
+.animate-slow-spin {
+  animation: slow-spin 72s linear infinite;
+}
+
+.animate-slow-spin-reverse {
+  animation: slow-spin-reverse 96s linear infinite;
+}
+
+.animate-pulse-soft {
+  animation: pulse-soft 5s ease-in-out infinite;
+}
+
+.animate-float-gentle {
+  animation: float-gentle 8s ease-in-out infinite;
+}
+
+.animate-twinkle {
+  animation: twinkle 4.2s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-slow-spin,
+  .animate-slow-spin-reverse,
+  .animate-pulse-soft,
+  .animate-float-gentle,
+  .animate-twinkle {
+    animation: none;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+/* Form input dark-gold consistency */
+.dark-gold-input {
+  background-color: rgba(11, 14, 24, 0.9);
+  border: 1px solid rgba(212, 175, 55, 0.26);
+  color: #f5efe2;
+  transition: border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.dark-gold-input::placeholder {
+  color: #8b826f;
+}
+
+.dark-gold-input:focus {
+  outline: none;
+  border-color: #d4af37;
+  box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.14);
+}
+
+.dark-gold-input[aria-invalid="true"] {
+  border-color: #e06c6c;
+}
